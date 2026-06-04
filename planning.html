@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국립한글박물관 리뉴얼 기획 의도</title>
+  <style>
+    :root {
+      --black: #030303;
+      --white: #f8f5ef;
+      --paper: #f3eadc;
+      --ink: #17130f;
+      --muted: rgba(248, 245, 239, .66);
+      --line: rgba(248, 245, 239, .16);
+      --red: #d94b3d;
+      --pad: clamp(20px, 5vw, 72px);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--black); }
+    body {
+      margin: 0;
+      color: var(--white);
+      background:
+        radial-gradient(circle at 72% 18%, rgba(217,75,61,.18), transparent 28rem),
+        radial-gradient(circle at 30% 72%, rgba(255,255,255,.08), transparent 24rem),
+        var(--black);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 16px var(--pad);
+      background: rgba(3,3,3,.52);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; }
+    .mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      color: #030303;
+      background: var(--white);
+      border-radius: 50%;
+      font-weight: 950;
+    }
+    .back {
+      color: rgba(255,255,255,.68);
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .variant-switch {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 120;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(8,8,8,.62);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.42);
+      backdrop-filter: blur(18px);
+      transform: translateX(-50%);
+    }
+    .variant-switch a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      height: 34px;
+      padding: 0 14px;
+      color: rgba(255,255,255,.62);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .variant-switch a[aria-current="page"] {
+      color: #030303;
+      background: var(--white);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 40px));
+      margin: 0 auto;
+      padding: 150px 0 110px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 950;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      width: 9px;
+      height: 9px;
+      content: "";
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 0 22px rgba(217,75,61,.72);
+    }
+    h1 {
+      max-width: 980px;
+      margin: 0 0 34px;
+      font-size: clamp(42px, 7vw, 112px);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+    .lead {
+      max-width: 760px;
+      margin: 0 0 70px;
+      color: rgba(248,245,239,.74);
+      font-size: clamp(18px, 2vw, 25px);
+      line-height: 1.65;
+      font-weight: 650;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 64px;
+    }
+    .panel {
+      min-height: 260px;
+      padding: 28px;
+      background: rgba(255,255,255,.055);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      backdrop-filter: blur(18px);
+    }
+    .panel span {
+      display: block;
+      margin-bottom: 18px;
+      color: rgba(248,245,239,.44);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    .panel h2 {
+      margin: 0 0 18px;
+      font-size: clamp(24px, 2.8vw, 38px);
+      line-height: 1.08;
+      letter-spacing: 0;
+    }
+    .panel p {
+      margin: 0;
+      color: rgba(248,245,239,.68);
+      font-size: 15px;
+      line-height: 1.7;
+      font-weight: 600;
+    }
+    .resource {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 420px);
+      gap: 24px;
+      align-items: stretch;
+      padding: clamp(28px, 4vw, 48px);
+      color: var(--ink);
+      background: var(--paper);
+      border-radius: 8px;
+    }
+    .resource h2 {
+      margin: 0 0 16px;
+      font-size: clamp(30px, 4vw, 58px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .resource p {
+      max-width: 680px;
+      margin: 0;
+      color: rgba(23,19,15,.72);
+      font-size: 17px;
+      line-height: 1.7;
+      font-weight: 650;
+    }
+    .actions {
+      display: grid;
+      gap: 10px;
+      align-content: center;
+    }
+    .actions a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: 0 18px;
+      color: var(--white);
+      background: var(--ink);
+      border-radius: 999px;
+      font-weight: 950;
+    }
+    .actions a.secondary {
+      color: var(--ink);
+      background: rgba(23,19,15,.08);
+      border: 1px solid rgba(23,19,15,.14);
+    }
+    .actions a.file-link {
+      justify-content: flex-start;
+      gap: 12px;
+      min-height: 46px;
+      color: rgba(23,19,15,.86);
+      background: rgba(255,255,255,.42);
+      border: 1px solid rgba(23,19,15,.12);
+      border-radius: 8px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+    .actions a.file-link span:first-child {
+      flex: 0 0 auto;
+      width: 42px;
+      color: rgba(23,19,15,.52);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: .04em;
+    }
+    .actions a.file-link span:last-child {
+      margin-left: auto;
+      color: rgba(23,19,15,.48);
+    }
+    .note {
+      margin-top: 14px;
+      color: rgba(23,19,15,.58);
+      font-size: 13px;
+      line-height: 1.55;
+      font-weight: 650;
+    }
+
+    @media (max-width: 860px) {
+      .grid,
+      .resource { grid-template-columns: 1fr; }
+      .panel { min-height: auto; }
+      .variant-switch {
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="index.html">
+      <span class="mark">ㅎ</span>
+      <span>National Hangeul Museum</span>
+    </a>
+    <a class="back" href="index.html">Back to web</a>
+  </header>
+
+  <nav class="variant-switch" aria-label="시안 페이지 전환">
+    <a href="index.html">KR 1</a>
+    <a href="index-2-img.html">KR 2</a>
+    <a href="index-2-en-img.html">EN</a>
+    <a href="planning.html" aria-current="page">Intent</a>
+  </nav>
+
+  <main>
+    <span class="eyebrow">Project Intent</span>
+    <h1>한글은 글자가 아니라, 기억을 남기는 방법이었습니다.</h1>
+    <p class="lead">
+      이 리뉴얼은 한글의 형태를 먼저 설명하지 않습니다. 아이의 첫 글자, 가족의 손편지, 시대를 지킨 기록처럼 사람들이 먼저 공감할 수 있는 기억에서 출발해 한글의 가치를 발견하게 만듭니다.
+    </p>
+
+    <section class="grid" aria-label="핵심 기획 방향">
+      <article class="panel">
+        <span>01 Concept</span>
+        <h2>기억을 기록하는 문화 공간</h2>
+        <p>국립한글박물관을 정보 제공 기관이 아니라 사람들의 마음과 이야기가 보존되는 문화 브랜드로 재해석합니다.</p>
+      </article>
+      <article class="panel">
+        <span>02 Target</span>
+        <h2>아이를 매개로 가족과 외국인을 데려오는 경험</h2>
+        <p>어린이 사이트가 아니라 가족 방문 전환이 강한 브랜드 경험으로 설계해 한글놀이터, 교육 프로그램, 전시로 이어집니다.</p>
+      </article>
+      <article class="panel">
+        <span>03 Interaction</span>
+        <h2>REC, 파형, 이미지 카드</h2>
+        <p>소리에서 태어난 한글의 감각을 REC와 파형으로 빌려오고, 각각의 기록은 이미지 카드로 떠오르게 구성합니다.</p>
+      </article>
+    </section>
+
+    <section class="resource" aria-label="기획 자료">
+      <div>
+        <h2>Figma와 기획 자료</h2>
+        <p>
+          Figma 디자인 링크와 프로젝트 기획 문서를 함께 제공합니다. 리뉴얼 근거, 리서치, 핵심 컨셉, 정보구조, 디자인 시스템, 구현 프롬프트까지 면접관이 과정 전체를 확인할 수 있도록 연결했습니다.
+        </p>
+        <p class="note">
+          아래 파일들은 프로젝트의 <strong>docs</strong> 폴더에 있는 실제 파일로 연결되어 있습니다.
+        </p>
+      </div>
+      <div class="actions">
+        <a href="https://www.figma.com/design/EiTmWlG67NkpJXGcxtY3Cf/%EA%B5%AD%EB%A6%BD%ED%95%9C%EA%B8%80%EB%B0%95%EB%AC%BC%EA%B4%80?node-id=0-1&m=dev" target="_blank" rel="noopener">Open Figma <span>↗</span></a>
+        <a class="file-link" href="docs/1. 국립한글박물관 인터랙티브 웹 리뉴얼 기획서.pdf" download><span>PDF</span>인터랙티브 웹 리뉴얼 기획서 <span>↓</span></a>
+        <a class="file-link" href="docs/2. 국립한글박물관 웹사이트 리서치 분석.pdf" download><span>PDF</span>웹사이트 리서치 분석 <span>↓</span></a>
+        <a class="file-link" href="docs/3. 한글박물관 웹사이트 리뉴얼.pdf" download><span>PDF</span>웹사이트 리뉴얼 방향 <span>↓</span></a>
+        <a class="file-link" href="docs/4. 핵심 컨셉 인사이트.pdf" download><span>PDF</span>핵심 컨셉 인사이트 <span>↓</span></a>
+        <a class="file-link" href="docs/9.Information Architecture.pdf" download><span>PDF</span>Information Architecture <span>↓</span></a>
+        <a class="file-link" href="docs/기준 레퍼런스 디자인 시스템 추출.pdf" download><span>PDF</span>레퍼런스 디자인 시스템 추출 <span>↓</span></a>
+        <a class="file-link" href="docs/국립한글박물관 웹사이트 리뉴얼_ 클로드코드 프롬프트용.pdf" download><span>PDF</span>클로드코드 프롬프트용 문서 <span>↓</span></a>
+        <a class="file-link" href="docs/National_Hangeul_Museum_Master_Strategy_클로드 전달용.pdf" download><span>PDF</span>Master Strategy Summary <span>↓</span></a>
+        <a class="file-link" href="docs/Hangeul_Museum_Portfolio_Strategy_Summary_클로드전달용.pdf" download><span>PDF</span>Portfolio Strategy Summary <span>↓</span></a>
+        <a class="file-link" href="docs/6~11. Design.md" download><span>MD</span>Design System & Wireframe Notes <span>↓</span></a>
+        <a class="file-link" href="docs/reperence.md" download><span>MD</span>Reference Notes <span>↓</span></a>
+        <a class="file-link" href="docs/[국립한글박물관].txt" download><span>TXT</span>국립한글박물관 원문 메모 <span>↓</span></a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

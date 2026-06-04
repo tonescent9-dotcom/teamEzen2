@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국립한글박물관 REC 인터랙션 시안</title>
+  <style>
+    :root {
+      --black: #030303;
+      --white: #f8f5ef;
+      --soft: rgba(248, 245, 239, 0.72);
+      --dim: rgba(248, 245, 239, 0.42);
+      --line: rgba(248, 245, 239, 0.16);
+      --red: #d94b3d;
+      --paper: #efe3d0;
+      --ink: #16130f;
+      --pad: clamp(20px, 5vw, 72px);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: var(--black);
+      scroll-behavior: auto;
+    }
+
+    body {
+      margin: 0;
+      color: var(--white);
+      background: var(--black);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    button,
+    a {
+      font: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 16px var(--pad);
+      background: rgba(3, 3, 3, 0.48);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(18px);
+    }
+
+    .brand {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      font-weight: 900;
+    }
+
+    .mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      color: var(--black);
+      background: var(--white);
+      border-radius: 50%;
+      font-weight: 950;
+    }
+
+    .nav {
+      display: flex;
+      gap: 24px;
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .hero {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 52%, rgba(255, 255, 255, 0.09), transparent 22rem),
+        radial-gradient(circle at 74% 22%, rgba(217, 75, 61, 0.14), transparent 24rem),
+        #030303;
+    }
+
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(0, 0, 0, 0.92), transparent 38%, rgba(0, 0, 0, 0.94)),
+        repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 5px);
+      opacity: 0.8;
+    }
+
+    .rec-ui {
+      position: absolute;
+      top: 98px;
+      left: var(--pad);
+      right: var(--pad);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255, 255, 255, 0.62);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0;
+    }
+
+    .rec-left {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      background: var(--red);
+      border-radius: 50%;
+      box-shadow: 0 0 18px rgba(217, 75, 61, 0.85);
+      animation: blink 1.1s ease-in-out infinite;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.32; }
+    }
+
+    .hero-stage {
+      position: relative;
+      height: 100%;
+      padding: 120px var(--pad) 52px;
+    }
+
+    .wave-wrap {
+      position: absolute;
+      left: var(--pad);
+      right: var(--pad);
+      top: 50%;
+      z-index: 5;
+      height: 200px;
+      transform: translateY(-50%);
+      opacity: 0;
+    }
+
+    .wave {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .wave path {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.72);
+      stroke-width: 2;
+      stroke-linecap: round;
+      filter: drop-shadow(0 0 12px rgba(255, 255, 255, 0.2));
+    }
+
+    .wave .red {
+      stroke: rgba(217, 75, 61, 0.8);
+      stroke-width: 3;
+    }
+
+    .scene-copy {
+      position: absolute;
+      left: var(--pad);
+      right: var(--pad);
+      top: 50%;
+      z-index: 12;
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+
+    .scene-line {
+      position: absolute;
+      inset: 0 auto auto 0;
+      max-width: 1120px;
+      margin: 0;
+      font-size: clamp(48px, 9vw, 138px);
+      font-weight: 950;
+      line-height: 1;
+      letter-spacing: 0;
+      word-break: keep-all;
+      opacity: 0;
+      filter: blur(12px);
+      transform: translateY(62px);
+    }
+
+    .scene-line.small {
+      max-width: 940px;
+      font-size: clamp(40px, 7vw, 96px);
+      line-height: 1.08;
+    }
+
+    .record-cloud {
+      position: absolute;
+      inset: 106px clamp(16px, 4vw, 62px) 68px;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .memory-card {
+      position: absolute;
+      display: grid;
+      align-content: space-between;
+      width: clamp(150px, 16vw, 250px);
+      min-height: clamp(112px, 15vw, 190px);
+      padding: clamp(15px, 2vw, 23px);
+      color: #fff;
+      text-align: left;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.035)),
+        rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.38);
+      backdrop-filter: blur(14px);
+      cursor: pointer;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+    }
+
+    .memory-card span {
+      color: rgba(255, 255, 255, 0.45);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .memory-card strong {
+      margin-top: 26px;
+      font-size: clamp(22px, 2.15vw, 34px);
+      line-height: 1.08;
+      word-break: keep-all;
+    }
+
+    .memory-card small {
+      margin-top: 12px;
+      color: rgba(255, 255, 255, 0.56);
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+
+    .memory-card:hover {
+      border-color: rgba(255, 255, 255, 0.48);
+    }
+
+    .card-1 { left: 16%; top: 23%; rotate: -8deg; }
+    .card-2 { left: 42%; top: 17%; rotate: 5deg; }
+    .card-3 { left: 73%; top: 24%; rotate: -4deg; }
+    .card-4 { left: 27%; top: 51%; rotate: 6deg; }
+    .card-5 { left: 59%; top: 50%; rotate: -7deg; }
+    .card-6 { left: 86%; top: 57%; rotate: 4deg; }
+    .card-7 { left: 16%; top: 77%; rotate: 5deg; }
+    .card-8 { left: 48%; top: 82%; rotate: -3deg; }
+    .card-9 { left: 76%; top: 80%; rotate: 7deg; }
+
+    .detail {
+      position: absolute;
+      left: var(--pad);
+      bottom: clamp(28px, 5vw, 62px);
+      z-index: 30;
+      max-width: 520px;
+      padding: 22px;
+      color: #fff;
+      background: rgba(0, 0, 0, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 220ms ease, transform 220ms ease;
+      pointer-events: none;
+    }
+
+    .detail.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .detail h2 {
+      margin: 0 0 10px;
+      font-size: clamp(26px, 3vw, 42px);
+      line-height: 1.1;
+    }
+
+    .detail p {
+      margin: 0;
+      color: rgba(255, 255, 255, 0.68);
+      line-height: 1.65;
+      word-break: keep-all;
+    }
+
+    .scroll {
+      position: absolute;
+      right: var(--pad);
+      bottom: clamp(34px, 5vw, 68px);
+      z-index: 30;
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+      font-weight: 900;
+      writing-mode: vertical-rl;
+    }
+
+    .section {
+      padding: clamp(86px, 12vw, 168px) var(--pad);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .section.dark {
+      color: #fff;
+      background: #050505;
+    }
+
+    .inner {
+      max-width: 1180px;
+      margin: 0 auto;
+    }
+
+    .kicker {
+      margin: 0 0 18px;
+      color: var(--red);
+      font-size: 13px;
+      font-weight: 950;
+    }
+
+    .section.dark .kicker {
+      color: #efb7a4;
+    }
+
+    .section h2 {
+      max-width: 980px;
+      margin: 0;
+      font-size: clamp(38px, 5.8vw, 84px);
+      line-height: 1.05;
+      letter-spacing: 0;
+      word-break: keep-all;
+    }
+
+    .copy {
+      max-width: 720px;
+      margin: 28px 0 0;
+      color: var(--muted);
+      font-size: 20px;
+      line-height: 1.75;
+      word-break: keep-all;
+    }
+
+    .section.dark .copy {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 46px;
+    }
+
+    .flow-card,
+    .visit-card {
+      min-height: 210px;
+      padding: 22px;
+      background: rgba(255, 250, 240, 0.72);
+      border: 1px solid rgba(20, 17, 13, 0.14);
+      border-radius: 10px;
+    }
+
+    .flow-card span {
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 950;
+    }
+
+    .flow-card h3,
+    .visit-card h3 {
+      margin: 44px 0 10px;
+      font-size: 24px;
+    }
+
+    .visit-card h3 {
+      margin-top: 0;
+      font-size: 26px;
+    }
+
+    .flow-card p,
+    .visit-card p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      word-break: keep-all;
+    }
+
+    .visit-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 42px;
+    }
+
+    @media (max-width: 980px) {
+      .nav a:not(.nav-cta) {
+        display: none;
+      }
+
+      .record-cloud {
+        inset: 92px 16px 92px;
+      }
+
+      .memory-card {
+        width: clamp(130px, 31vw, 210px);
+        min-height: 116px;
+      }
+
+      .memory-card small {
+        display: none;
+      }
+
+      .flow,
+      .visit-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .header {
+        min-height: 62px;
+        padding: 13px 18px;
+      }
+
+      .brand span:last-child {
+        max-width: 112px;
+        font-size: 13px;
+        line-height: 1.25;
+      }
+
+      .rec-ui {
+        top: 78px;
+        left: 18px;
+        right: 18px;
+      }
+
+      .hero-stage {
+        padding: 88px 18px 38px;
+      }
+
+      .scene-copy {
+        left: 18px;
+        right: 18px;
+      }
+
+      .scene-line {
+        font-size: clamp(44px, 14vw, 82px);
+      }
+
+      .scene-line.small {
+        font-size: clamp(34px, 11vw, 60px);
+      }
+
+      .detail {
+        left: 18px;
+        right: 18px;
+      }
+
+      .scroll {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="brand">
+      <div class="mark">ㅎ</div>
+      <span>국립한글박물관</span>
+    </div>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="#flow">흐름</a>
+      <a href="#visit" class="nav-cta">방문하기</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <div class="rec-ui" aria-hidden="true">
+        <div class="rec-left">
+          <span class="rec-dot"></span>
+          <span>REC</span>
+        </div>
+        <span class="timecode">00:00:00</span>
+      </div>
+
+      <div class="hero-stage">
+        <div class="wave-wrap" aria-hidden="true">
+          <svg class="wave" viewBox="0 0 1400 200" preserveAspectRatio="none">
+            <path d="M0 100 C70 100 70 100 140 100 C185 100 185 54 230 54 C285 54 280 146 335 146 C390 146 390 76 450 76 C520 76 505 124 575 124 C650 124 650 36 725 36 C805 36 800 164 880 164 C945 164 950 82 1015 82 C1080 82 1088 118 1152 118 C1228 118 1220 100 1400 100" />
+            <path class="red" d="M0 100 C80 100 85 100 155 100 C210 100 210 72 265 72 C318 72 318 128 372 128 C430 128 426 88 480 88 C540 88 540 112 600 112 C670 112 672 62 740 62 C810 62 812 138 880 138 C944 138 948 94 1010 94 C1080 94 1080 106 1150 106 C1230 106 1225 100 1400 100" />
+          </svg>
+        </div>
+
+        <div class="scene-copy">
+          <h1 class="scene-line scene-1">소리는 사라집니다.</h1>
+          <h1 class="scene-line scene-2">마음은 남고 싶어 합니다.</h1>
+          <h1 class="scene-line scene-3 small">그 마음을 붙잡기 위해<br />사람들은 기록했습니다.</h1>
+          <h1 class="scene-line scene-4 small">그리고 우리는<br />그 기록의 방법을 한글이라고 부릅니다.</h1>
+          <h1 class="scene-line scene-5">기억은 사라지지만<br />기록은 남습니다.</h1>
+        </div>
+
+        <div class="record-cloud" aria-label="소리와 마음이 기록으로 남은 순간들">
+          <button class="memory-card card-1" data-title="아이의 첫 엄마" data-desc="아이가 처음 쓴 '엄마'. 소리가 글자가 되면서 가족이 오래 간직할 첫 기억이 됩니다.">
+            <span>FIRST WORD</span>
+            <strong>엄마</strong>
+            <small>아이가 처음 쓴 글자</small>
+          </button>
+          <button class="memory-card card-2" data-title="돌아가신 할머니의 손편지" data-desc="편지는 사라진 목소리를 다시 읽게 합니다. 한 장의 글은 온기를 보존하는 방법이 됩니다.">
+            <span>LETTER</span>
+            <strong>할머니의 편지</strong>
+            <small>다시 읽히는 목소리</small>
+          </button>
+          <button class="memory-card card-3" data-title="첫사랑에게 보낸 편지" data-desc="말하지 못한 마음은 문장이 되고, 문장은 시간이 지나도 그때의 떨림을 남깁니다.">
+            <span>LOVE NOTE</span>
+            <strong>잘 지내니</strong>
+            <small>마음이 문장이 된 순간</small>
+          </button>
+          <button class="memory-card card-4" data-title="육아일지" data-desc="하루의 성장은 금방 지나가지만, 기록된 문장은 가족의 시간이 됩니다.">
+            <span>FAMILY</span>
+            <strong>오늘도 자랐다</strong>
+            <small>가족이 남긴 하루</small>
+          </button>
+          <button class="memory-card card-5" data-title="여행일기" data-desc="낯선 곳에서 적은 한 문장은 여행이 끝난 뒤에도 그날의 공기와 표정을 되살립니다.">
+            <span>TRAVEL</span>
+            <strong>그날의 바다</strong>
+            <small>장소가 기억이 되는 법</small>
+          </button>
+          <button class="memory-card card-6" data-title="독립운동가의 기록" data-desc="지켜야 할 마음은 글로 남아 다음 세대의 용기가 됩니다.">
+            <span>HISTORY</span>
+            <strong>대한</strong>
+            <small>지켜낸 마음의 기록</small>
+          </button>
+          <button class="memory-card card-7" data-title="조선왕조실록" data-desc="한 시대의 하루하루가 기록되어, 우리는 지나간 시간을 다시 읽을 수 있습니다.">
+            <span>ARCHIVE</span>
+            <strong>실록</strong>
+            <small>시간을 보존한 기록</small>
+          </button>
+          <button class="memory-card card-8" data-title="나에게 쓰는 편지" data-desc="미래의 나에게 남긴 문장은 오늘의 마음을 붙잡아 두는 작은 약속이 됩니다.">
+            <span>TO ME</span>
+            <strong>나에게</strong>
+            <small>미래로 보내는 말</small>
+          </button>
+          <button class="memory-card card-9" data-title="오늘의 기록" data-desc="오늘 남긴 단어 하나도 언젠가 누군가의 기억이 됩니다.">
+            <span>TODAY</span>
+            <strong>오늘</strong>
+            <small>지금 남기는 기록</small>
+          </button>
+        </div>
+
+        <aside class="detail" aria-live="polite">
+          <h2>아이의 첫 엄마</h2>
+          <p>아이가 처음 쓴 '엄마'. 소리가 글자가 되면서 가족이 오래 간직할 첫 기억이 됩니다.</p>
+        </aside>
+
+        <div class="scroll">SCROLL</div>
+      </div>
+    </section>
+
+    <section class="section" id="flow">
+      <div class="inner">
+        <p class="kicker">New IA</p>
+        <h2>한글의 역사보다, 사람들이 남긴 기억을 먼저 탐험합니다.</h2>
+        <p class="copy">
+          사용자는 한글을 먼저 배우지 않습니다. 누군가의 마음을 먼저 만나고,
+          그 마음을 기록으로 남긴 것이 한글이었다는 가치를 발견합니다.
+        </p>
+        <div class="flow">
+          <article class="flow-card">
+            <span>01</span>
+            <h3>기억의 시작</h3>
+            <p>왜 사람은 기록을 남길까?</p>
+          </article>
+          <article class="flow-card">
+            <span>02</span>
+            <h3>기록된 순간들</h3>
+            <p>첫 글자, 손편지, 일기, 실록, 독립운동 기록</p>
+          </article>
+          <article class="flow-card">
+            <span>03</span>
+            <h3>소리에서 태어난 문자</h3>
+            <p>마음을 남기기 위해 만들어진 한글의 원리</p>
+          </article>
+          <article class="flow-card">
+            <span>04</span>
+            <h3>오늘의 기록</h3>
+            <p>사용자가 직접 단어를 남기는 참여 경험</p>
+          </article>
+          <article class="flow-card">
+            <span>05</span>
+            <h3>한글놀이터</h3>
+            <p>가족 방문과 교육 프로그램으로 이어지는 동선</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark">
+      <div class="inner">
+        <p class="kicker">Core Message</p>
+        <h2>한글은 소리에서 태어났고, 사람의 마음을 기록으로 남겼습니다.</h2>
+        <p class="copy">
+          세종이 백성의 소리를 생각한 마음과, 오늘 우리가 누군가에게 마음을 남기는 행위가
+          하나의 경험 안에서 이어집니다.
+        </p>
+      </div>
+    </section>
+
+    <section class="section" id="visit">
+      <div class="inner">
+        <p class="kicker">Visit Experience</p>
+        <h2>그 마음은 박물관에서 계속됩니다.</h2>
+        <div class="visit-grid">
+          <article class="visit-card">
+            <h3>한글놀이터</h3>
+            <p>아이들이 소리와 글자를 몸으로 만나는 체험 공간</p>
+          </article>
+          <article class="visit-card">
+            <h3>교육 프로그램</h3>
+            <p>가족이 함께 기록의 의미를 발견하는 문화 학습</p>
+          </article>
+          <article class="visit-card">
+            <h3>전시 안내</h3>
+            <p>한글의 역사와 오늘의 기록을 연결하는 관람 동선</p>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/lenis@1.3.13/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js"></script>
+  <script>
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const cards = document.querySelectorAll(".memory-card");
+    const detail = document.querySelector(".detail");
+    const detailTitle = detail.querySelector("h2");
+    const detailText = detail.querySelector("p");
+    const timecode = document.querySelector(".timecode");
+
+    cards.forEach((card) => {
+      card.addEventListener("click", () => {
+        detailTitle.textContent = card.dataset.title;
+        detailText.textContent = card.dataset.desc;
+        detail.classList.add("is-visible");
+      });
+    });
+
+    if (!reduceMotion && window.gsap && window.ScrollTrigger) {
+      gsap.registerPlugin(ScrollTrigger);
+
+      if (window.Lenis) {
+        const lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 0.85 });
+        lenis.on("scroll", ScrollTrigger.update);
+        gsap.ticker.add((time) => lenis.raf(time * 1000));
+        gsap.ticker.lagSmoothing(0);
+      }
+
+      gsap.set(".scene-1", { opacity: 1, y: 0, filter: "blur(0px)" });
+      gsap.set(".scene-2, .scene-3, .scene-4, .scene-5", { opacity: 0, y: 70, filter: "blur(12px)" });
+      gsap.set(".wave-wrap", { opacity: 0, scaleX: 0.8 });
+      gsap.set(".memory-card", { opacity: 0, y: 90, scale: 0.84, filter: "blur(8px)" });
+      gsap.set(".record-cloud", { opacity: 1 });
+
+      const heroTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: ".hero",
+          start: "top top",
+          end: "+=6200",
+          scrub: 1,
+          pin: true,
+          onUpdate: (self) => {
+            const seconds = Math.floor(self.progress * 47);
+            const mm = String(Math.floor(seconds / 60)).padStart(2, "0");
+            const ss = String(seconds % 60).padStart(2, "0");
+            timecode.textContent = `00:${mm}:${ss}`;
+          }
+        }
+      });
+
+      heroTl
+        .to(".wave-wrap", { opacity: 1, scaleX: 1, duration: 0.8 }, 0)
+        .to(".scene-1", { opacity: 0, y: -70, filter: "blur(12px)", duration: 0.7 }, 0.7)
+        .to(".scene-2", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7 }, 0.9)
+        .to(".scene-2", { opacity: 0, y: -70, filter: "blur(12px)", duration: 0.7 }, 1.8)
+        .to(".scene-3", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.8 }, 2.0)
+        .to(".scene-3", { opacity: 0, y: -70, filter: "blur(12px)", duration: 0.7 }, 3.0)
+        .to(".wave-wrap", { opacity: 0.32, y: -140, duration: 1.0 }, 3.0)
+        .to(".memory-card", {
+          opacity: 1,
+          y: 0,
+          scale: 1,
+          filter: "blur(0px)",
+          stagger: 0.1,
+          duration: 1.05
+        }, 3.1)
+        .to(".memory-card", {
+          x: (i) => [0, -18, 24, 12, -14, 20, -8, 18, -20][i] || 0,
+          y: (i) => [-12, 8, -18, 10, -8, 18, -14, 8, -10][i] || 0,
+          duration: 1.2
+        }, 4.3)
+        .to(".memory-card", { opacity: 0.2, scale: 0.92, filter: "blur(4px)", duration: 0.8 }, 5.2)
+        .to(".scene-4", { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.85 }, 5.25)
+        .to(".scene-4", { opacity: 0, y: -70, filter: "blur(12px)", duration: 0.7 }, 6.35)
+        .to(".memory-card", { opacity: 0, scale: 1.12, filter: "blur(12px)", duration: 0.75 }, 6.35)
+        .to(".wave-wrap", { opacity: 0, duration: 0.5 }, 6.35)
+        .to(".scene-5", { opacity: 1, y: 0, filter: "blur(0px)", duration: 1.0 }, 6.55)
+        .to(".scroll", { opacity: 0, duration: 0.25 }, 0.1);
+
+      gsap.from(".flow-card", {
+        scrollTrigger: { trigger: "#flow", start: "top 62%" },
+        y: 60,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.1,
+        ease: "power2.out"
+      });
+
+      gsap.from(".visit-card", {
+        scrollTrigger: { trigger: "#visit", start: "top 65%" },
+        y: 56,
+        opacity: 0,
+        duration: 0.75,
+        stagger: 0.12,
+        ease: "power2.out"
+      });
+    }
+  </script>
+</body>
+</html>

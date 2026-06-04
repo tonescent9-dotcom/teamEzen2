@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>국립한글박물관 이미지 카드 시안</title>
+  <style>
+    :root {
+      --black: #030303;
+      --white: #f8f5ef;
+      --soft: rgba(248, 245, 239, 0.72);
+      --dim: rgba(248, 245, 239, 0.46);
+      --line: rgba(248, 245, 239, 0.16);
+      --red: #d94b3d;
+      --pad: clamp(20px, 5vw, 72px);
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--black); scroll-behavior: auto; }
+    body {
+      margin: 0;
+      color: var(--white);
+      background: var(--black);
+      font-family: "Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", Arial, sans-serif;
+      overflow-x: hidden;
+    }
+    button, a { font: inherit; }
+    button { border: 0; }
+    a { color: inherit; text-decoration: none; }
+
+    .header {
+      position: fixed;
+      inset: 0 0 auto;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      padding: 16px var(--pad);
+      background: rgba(3, 3, 3, 0.46);
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      backdrop-filter: blur(18px);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 900; }
+    .mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      place-items: center;
+      color: #030303;
+      background: var(--white);
+      border-radius: 50%;
+      font-weight: 950;
+    }
+    .nav { display: flex; gap: 24px; color: rgba(255,255,255,.66); font-size: 14px; font-weight: 800; }
+
+    .variant-switch {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      z-index: 120;
+      display: flex;
+      gap: 6px;
+      padding: 6px;
+      background: rgba(8, 8, 8, .62);
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      box-shadow: 0 18px 60px rgba(0,0,0,.42);
+      backdrop-filter: blur(18px);
+      transform: translateX(-50%);
+    }
+    .variant-switch a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 58px;
+      height: 34px;
+      padding: 0 14px;
+      color: rgba(255,255,255,.62);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .variant-switch a[aria-current="page"] {
+      color: #030303;
+      background: var(--white);
+    }
+
+    .hero {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 54% 54%, rgba(255,255,255,.075), transparent 24rem),
+        radial-gradient(circle at 72% 38%, rgba(217,75,61,.16), transparent 28rem),
+        #030303;
+    }
+    .hero::before {
+      position: absolute;
+      inset: 0;
+      z-index: -3;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.96), transparent 42%, rgba(0,0,0,.98)),
+        repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 5px);
+      opacity: .82;
+    }
+    .hero::after {
+      position: absolute;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      content: "";
+      background:
+        linear-gradient(90deg, rgba(0,0,0,.82), transparent 22%, transparent 78%, rgba(0,0,0,.82)),
+        linear-gradient(180deg, rgba(0,0,0,.72), transparent 30%, transparent 72%, rgba(0,0,0,.85));
+    }
+
+    .rec-ui {
+      position: absolute;
+      top: 96px;
+      left: var(--pad);
+      right: var(--pad);
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: rgba(255,255,255,.72);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .02em;
+    }
+    .rec-ui span:first-child { display: inline-flex; align-items: center; gap: 10px; }
+    .dot {
+      width: 9px;
+      height: 9px;
+      background: var(--red);
+      border-radius: 999px;
+      box-shadow: 0 0 22px rgba(217,75,61,.9);
+      animation: blink 1.15s infinite;
+    }
+    @keyframes blink { 50% { opacity: .28; } }
+
+    .wave {
+      position: absolute;
+      left: var(--pad);
+      right: var(--pad);
+      top: 50%;
+      z-index: 4;
+      height: 220px;
+      transform: translateY(-50%);
+      opacity: .66;
+    }
+    .wave svg { width: 100%; height: 100%; overflow: visible; }
+    .wave .base { stroke: rgba(248,245,239,.18); }
+    .wave .accent { stroke: rgba(217,75,61,.56); }
+    .wave path {
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+    }
+
+    .scene-copy {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: grid;
+      place-items: center;
+      padding: 0 var(--pad);
+      text-align: center;
+      pointer-events: none;
+    }
+    .scene-line {
+      position: absolute;
+      width: min(980px, calc(100vw - 40px));
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    .scene-line p {
+      margin: 0 0 18px;
+      color: var(--dim);
+      font-size: clamp(13px, 1.2vw, 16px);
+      font-weight: 850;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .scene-line h1,
+    .scene-line h2 {
+      margin: 0;
+      font-size: clamp(44px, 8.2vw, 132px);
+      line-height: .98;
+      letter-spacing: 0;
+      text-wrap: balance;
+    }
+    .scene-line.final h2 { font-size: clamp(36px, 6.4vw, 102px); }
+
+    .record-cloud {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+    }
+    .memory-card {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: clamp(178px, 17vw, 318px);
+      aspect-ratio: 4 / 3;
+      padding: clamp(16px, 1.8vw, 26px);
+      overflow: hidden;
+      color: #fff;
+      background: #151515;
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 7px;
+      box-shadow: 0 22px 80px rgba(0,0,0,.58);
+      cursor: pointer;
+      pointer-events: auto;
+      transform-style: preserve-3d;
+    }
+    .memory-card img {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(1) brightness(.54) contrast(1.16);
+      transform: scale(1.08);
+      transition: transform .9s cubic-bezier(.2,.8,.2,1), filter .9s cubic-bezier(.2,.8,.2,1);
+    }
+    .memory-card::before {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(0,0,0,.1), rgba(0,0,0,.28) 42%, rgba(0,0,0,.88)),
+        radial-gradient(circle at 48% 18%, rgba(255,255,255,.22), transparent 28%);
+      transition: opacity .6s ease;
+    }
+    .memory-card::after {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      content: "";
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: inherit;
+      pointer-events: none;
+    }
+    .memory-card .kicker,
+    .memory-card strong,
+    .memory-card small {
+      position: relative;
+      z-index: 3;
+      text-shadow: 0 8px 22px rgba(0,0,0,.72);
+    }
+    .memory-card .kicker {
+      margin-bottom: 14px;
+      color: rgba(255,255,255,.58);
+      font-size: 12px;
+      font-weight: 950;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+    .memory-card strong {
+      display: block;
+      margin-bottom: 10px;
+      font-size: clamp(25px, 2.5vw, 44px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+    .memory-card small {
+      color: rgba(255,255,255,.7);
+      font-size: clamp(12px, 1vw, 15px);
+      font-weight: 750;
+      line-height: 1.35;
+    }
+    .memory-card:hover img,
+    .memory-card.is-active img {
+      filter: grayscale(1) brightness(.36) contrast(1.24);
+      transform: scale(1.18);
+    }
+    .memory-card:hover strong,
+    .memory-card.is-active strong {
+      transform: translateY(-4px);
+    }
+
+    .card-1 { left: 15%; top: 31%; rotate: -8deg; }
+    .card-2 { left: 40%; top: 23%; rotate: 5deg; }
+    .card-3 { right: 16%; top: 30%; rotate: -4deg; }
+    .card-4 { left: 28%; top: 53%; rotate: 7deg; }
+    .card-5 { right: 32%; top: 51%; rotate: -7deg; }
+    .card-6 { right: 6%; top: 61%; rotate: 5deg; }
+    .card-7 { left: 12%; bottom: 11%; rotate: 5deg; }
+    .card-8 { left: 48%; bottom: 6%; rotate: -3deg; }
+    .card-9 { right: 17%; bottom: 8%; rotate: 7deg; }
+
+    .detail {
+      position: fixed;
+      right: var(--pad);
+      bottom: clamp(22px, 4vw, 58px);
+      z-index: 80;
+      width: min(440px, calc(100vw - 40px));
+      padding: 24px;
+      color: var(--white);
+      background: rgba(8,8,8,.82);
+      border: 1px solid rgba(255,255,255,.18);
+      border-radius: 8px;
+      box-shadow: 0 30px 100px rgba(0,0,0,.55);
+      backdrop-filter: blur(20px);
+      opacity: 0;
+      transform: translateY(18px);
+      pointer-events: none;
+      transition: opacity .32s ease, transform .32s ease;
+    }
+    .detail.is-open {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+    .detail b { display: block; margin-bottom: 10px; font-size: 22px; }
+    .detail p { margin: 0; color: var(--soft); font-size: 15px; line-height: 1.65; }
+
+    .after {
+      min-height: 110vh;
+      padding: 130px var(--pad);
+      background: #f4efe6;
+      color: #16130f;
+    }
+    .after-inner {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(280px, 520px);
+      gap: clamp(40px, 8vw, 100px);
+      max-width: 1200px;
+      margin: 0 auto;
+      align-items: start;
+    }
+    .after h2 {
+      margin: 0;
+      font-size: clamp(36px, 5.4vw, 84px);
+      line-height: 1.04;
+      letter-spacing: 0;
+    }
+    .after p {
+      margin: 0 0 18px;
+      color: rgba(22,19,15,.72);
+      font-size: clamp(16px, 1.6vw, 21px);
+      line-height: 1.75;
+      font-weight: 650;
+    }
+    .visit-box {
+      padding: 28px;
+      border: 1px solid rgba(22,19,15,.16);
+      border-radius: 8px;
+      background: rgba(255,255,255,.44);
+    }
+    .visit-box a {
+      display: inline-flex;
+      margin-top: 20px;
+      padding: 14px 18px;
+      color: #f8f5ef;
+      background: #16130f;
+      border-radius: 999px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 900px) {
+      .nav { display: none; }
+      .wave { left: 18px; right: 18px; }
+      .record-cloud {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+        align-content: center;
+        padding: 120px 20px 40px;
+      }
+      .memory-card {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        min-height: 150px;
+        rotate: 0deg;
+      }
+      .memory-card strong { font-size: 25px; }
+      .card-7, .card-8, .card-9 { display: none; }
+      .scene-line h1,
+      .scene-line h2 { font-size: clamp(42px, 13vw, 82px); }
+      .after-inner { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a class="brand" href="#">
+      <span class="mark">ㅎ</span>
+      <span>National Hangeul Museum</span>
+    </a>
+    <nav class="nav">
+      <a href="#journey">Journey</a>
+      <a href="#visit">Visit</a>
+    </nav>
+  </header>
+
+  <nav class="variant-switch" aria-label="시안 페이지 전환">
+    <a href="index.html" aria-current="page">KR 1</a>
+    <a href="index-2-img.html">KR 2</a>
+    <a href="index-2-en-img.html">EN</a>
+    <a href="planning.html">Intent</a>
+  </nav>
+
+  <main>
+    <section class="hero" id="journey">
+      <div class="rec-ui">
+        <span><i class="dot"></i> REC</span>
+        <span class="timecode">00:00:30</span>
+      </div>
+
+      <div class="wave" aria-hidden="true">
+        <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+          <path class="base" d="M0 92 C90 92 96 42 150 42 S236 140 315 102 S424 48 510 88 S605 123 684 66 S804 126 882 82 S1000 90 1200 90" />
+          <path class="accent" d="M0 92 C130 92 154 90 210 90 S312 82 388 84 S484 132 584 98 S674 46 760 76 S848 140 946 106 S1050 92 1200 92" />
+        </svg>
+      </div>
+
+      <div class="scene-copy" aria-live="polite">
+        <div class="scene-line scene-1">
+          <p>Voice</p>
+          <h1>소리는 사라집니다.</h1>
+        </div>
+        <div class="scene-line scene-2">
+          <p>Memory</p>
+          <h2>마음은 남고 싶어 합니다.</h2>
+        </div>
+        <div class="scene-line scene-3">
+          <p>Record</p>
+          <h2>그래서 사람들은 기록했습니다.</h2>
+        </div>
+        <div class="scene-line scene-4 final">
+          <p>Hangeul</p>
+          <h2>그리고 우리는 그 기록의 방법을<br />한글이라고 부릅니다.</h2>
+        </div>
+        <div class="scene-line scene-5 final">
+          <p>National Hangeul Museum</p>
+          <h2>기억은 사라지지만<br />기록은 남습니다.</h2>
+        </div>
+      </div>
+
+      <div class="record-cloud">
+        <button class="memory-card card-1" data-title="아이의 첫 엄마" data-desc="아이가 처음 삐뚤게 쓴 '엄마'는 한 가족에게 가장 오래 남는 기록이 됩니다.">
+          <img src="assets/images/records/record-child.png" alt="아이의 첫 엄마 기록 이미지" />
+          <span class="kicker">First Word</span>
+          <strong>엄마</strong>
+          <small>아이가 처음 쓴 글자</small>
+        </button>
+        <button class="memory-card card-2" data-title="돌아가신 할머니의 손편지" data-desc="다시 들을 수 없는 목소리도 손글씨로 남으면 오래 읽을 수 있는 마음이 됩니다.">
+          <img src="assets/images/records/record-grandmother.png" alt="할머니의 손편지 기록 이미지" />
+          <span class="kicker">Letter</span>
+          <strong>할머니의 편지</strong>
+          <small>다시 읽을 수 있는 목소리</small>
+        </button>
+        <button class="memory-card card-3" data-title="첫사랑에게 보낸 편지" data-desc="말로 다 하지 못한 마음은 글자가 되어 어떤 시절의 온도를 보존합니다.">
+          <img src="assets/images/records/record-love.png" alt="첫사랑에게 보낸 편지 이미지" />
+          <span class="kicker">Love Note</span>
+          <strong>잘 지내?</strong>
+          <small>마음이 문장이 된 순간</small>
+        </button>
+        <button class="memory-card card-4" data-title="육아일지" data-desc="자라는 아이의 하루를 적는 일은 가족의 시간이 사라지지 않게 붙잡는 방법입니다.">
+          <img src="assets/images/records/record-parenting.png" alt="육아일지 기록 이미지" />
+          <span class="kicker">Family</span>
+          <strong>오늘도 자랐다</strong>
+          <small>가족이 보관한 하루</small>
+        </button>
+        <button class="memory-card card-5" data-title="여행일기" data-desc="한 장소는 기록되는 순간 다시 돌아갈 수 있는 기억의 좌표가 됩니다.">
+          <img src="assets/images/records/record-travel.png" alt="여행일기 기록 이미지" />
+          <span class="kicker">Travel</span>
+          <strong>그날의 바다</strong>
+          <small>장소가 기억이 되는 법</small>
+        </button>
+        <button class="memory-card card-6" data-title="독립운동가의 기록" data-desc="지키고 싶었던 마음이 문장으로 남아 다음 세대의 용기가 됩니다.">
+          <img src="assets/images/records/record-independence.png" alt="독립운동가의 기록 이미지" />
+          <span class="kicker">History</span>
+          <strong>대한</strong>
+          <small>지켜낸 마음의 기록</small>
+        </button>
+        <button class="memory-card card-7" data-title="조선왕조실록" data-desc="한 시대의 시간을 빠짐없이 적어 내려간 기록은 역사를 읽는 방식이 되었습니다.">
+          <img src="assets/images/records/record-annals.png" alt="조선왕조실록 기록 이미지" />
+          <span class="kicker">Archive</span>
+          <strong>실록</strong>
+          <small>글로 보존된 시간</small>
+        </button>
+        <button class="memory-card card-8" data-title="나에게 쓰는 편지" data-desc="미래의 나에게 보내는 문장은 오늘의 마음을 오래 건네는 작은 약속입니다.">
+          <img src="assets/images/records/record-self.png" alt="나에게 쓰는 편지 이미지" />
+          <span class="kicker">To Me</span>
+          <strong>나에게</strong>
+          <small>시간 너머로 보내는 말</small>
+        </button>
+        <button class="memory-card card-9" data-title="오늘의 기록" data-desc="우리가 지금 남기는 단어 역시 언젠가 누군가에게 도착할 문화의 시작입니다.">
+          <img src="assets/images/records/record-today.png" alt="오늘의 기록 이미지" />
+          <span class="kicker">Today</span>
+          <strong>오늘</strong>
+          <small>지금 남기는 기록</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="after" id="visit">
+      <div class="after-inner">
+        <h2>한글을 배우기 전에,<br />사람의 마음을 먼저 만납니다.</h2>
+        <div class="visit-box">
+          <p>이 리뉴얼은 한글을 형태나 역사 정보로 먼저 설명하지 않습니다. 아이의 첫 글자, 가족의 편지, 시대를 지킨 기록을 통해 사용자가 먼저 기억에 공감하게 만듭니다.</p>
+          <p>그 다음 한글놀이터, 교육 프로그램, 전시로 자연스럽게 이어져 가족과 외국인 방문자가 직접 경험하고 싶은 이유를 만듭니다.</p>
+          <a href="#">방문 경험 보기</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <aside class="detail" aria-live="polite">
+    <b>아이의 첫 엄마</b>
+    <p>아이가 처음 삐뚤게 쓴 '엄마'는 한 가족에게 가장 오래 남는 기록이 됩니다.</p>
+  </aside>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    const lenis = new Lenis({ lerp: 0.08, smoothWheel: true });
+    lenis.on("scroll", ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+
+    gsap.set(".scene-1", { opacity: 1, y: 0 });
+    gsap.set(".memory-card", { opacity: 0, y: 110, scale: 0.82, filter: "blur(14px)" });
+    gsap.set(".wave path", { strokeDasharray: 900, strokeDashoffset: 900 });
+
+    const timecode = document.querySelector(".timecode");
+    const updateTimecode = (progress) => {
+      const seconds = Math.round(progress * 30);
+      timecode.textContent = `00:00:${String(seconds).padStart(2, "0")}`;
+    };
+
+    const tl = gsap.timeline({
+      scrollTrigger: {
+        trigger: ".hero",
+        start: "top top",
+        end: "+=6800",
+        scrub: 1,
+        pin: true,
+        onUpdate: (self) => updateTimecode(self.progress)
+      }
+    });
+
+    tl.to(".wave path", { strokeDashoffset: 0, duration: 1.2, ease: "none" }, 0)
+      .to(".scene-1", { opacity: 0, y: -38, duration: .45 }, .7)
+      .to(".scene-2", { opacity: 1, y: 0, duration: .55 }, 1.0)
+      .to(".scene-2", { opacity: 0, y: -38, duration: .45 }, 1.75)
+      .to(".scene-3", { opacity: 1, y: 0, duration: .55 }, 2.05)
+      .to(".scene-3", { opacity: 0, y: -46, duration: .45 }, 2.8)
+      .to(".memory-card", {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: "blur(0px)",
+        stagger: { each: .08, from: "center" },
+        duration: 1.2,
+        ease: "power3.out"
+      }, 3.02)
+      .to(".memory-card img", {
+        scale: 1.18,
+        filter: "grayscale(1) brightness(.38) contrast(1.22)",
+        stagger: { each: .04, from: "edges" },
+        duration: 1.4
+      }, 3.44)
+      .to(".memory-card", {
+        x: (i) => [20, -18, 22, -12, 16, -20, 18, -10, 14][i],
+        y: (i) => [-20, 16, -10, 22, -18, 10, -8, 18, -16][i],
+        duration: 1.6
+      }, 3.6)
+      .to(".memory-card", { opacity: .22, scale: .92, duration: .55 }, 4.76)
+      .to(".scene-4", { opacity: 1, y: 0, duration: .7 }, 4.95)
+      .to(".scene-4", { opacity: 0, y: -32, duration: .45 }, 5.8)
+      .to(".memory-card", { opacity: 0, y: -80, filter: "blur(12px)", stagger: .04, duration: .7 }, 5.85)
+      .to(".scene-5", { opacity: 1, y: 0, duration: .8 }, 6.15);
+
+    updateTimecode(0);
+
+    const detail = document.querySelector(".detail");
+    const detailTitle = detail.querySelector("b");
+    const detailText = detail.querySelector("p");
+
+    document.querySelectorAll(".memory-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        document.querySelectorAll(".memory-card").forEach((item) => item.classList.remove("is-active"));
+        card.classList.add("is-active");
+        detailTitle.textContent = card.dataset.title;
+        detailText.textContent = card.dataset.desc;
+        detail.classList.add("is-open");
+      });
+    });
+  </script>
+</body>
+</html>
